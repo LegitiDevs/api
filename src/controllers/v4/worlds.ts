@@ -4,7 +4,7 @@ import { ApiError } from "#util/errors.js"
 import { Collection } from "mongodb"
 
 import type { FastifyInstance } from 'fastify';
-import { SchemaGetRandomWorld, SchemaSearchWorld, SchemaGetWorld, SchemaGetWorldList, SchemaGetPlayersInWorldList, SchemaGetPlayersInWorld } from "#schemas/routes/worlds.js"
+import { SchemaGetRandomWorld, SchemaSearchWorld, SchemaGetWorld, SchemaGetWorldList, SchemaGetPlayersInWorldList, SchemaGetPlayersInWorld, SchemaThisWorld, THIS_WORLD_UA_REGEX } from "#schemas/routes/worlds.js"
 import { World, WorldListPlayers, WorldPlayers } from "#schemas/worlds.js"
 import {
 	FastifyReplyTypeBox,
@@ -69,6 +69,16 @@ export class WorldsController {
 
         return world
     }
+
+  thisWorld = async (request: FastifyRequestTypeBox<typeof SchemaThisWorld>, reply: FastifyReplyTypeBox<typeof SchemaThisWorld>) => {
+    const world_uuid = THIS_WORLD_UA_REGEX.exec(request.headers['user-agent'])![1]!;
+    const project = parseProject(request.query["project"])
+
+    const world = await WorldsService.getWorld(this.worldsCollection, { world_uuid, project })
+    if (!world) throw new ApiError(`World ${world_uuid} not found`, 404);
+
+    return world
+  }
 
     getPlayersInWorldList = async (
         request: FastifyRequestTypeBox<typeof SchemaGetPlayersInWorldList>,

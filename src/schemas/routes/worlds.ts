@@ -68,6 +68,35 @@ export const SchemaGetWorld = {
 	operationId: "getWorld",
 } satisfies FastifySchema;
 
+const UUID = String.raw`[0-9a-fA-F]{8}(?<sep>-?)(?:[0-9a-fA-F]{4}\k<sep>){3}[0-9a-fA-F]{12}`
+
+const UA_PATTERN =
+  String.raw`^Legitimoose-HTTP-Command/\d+(?:\.\d+)* \(https://legitimoose\.com; world:(${UUID})\)$`
+export const THIS_WORLD_UA_REGEX = new RegExp(UA_PATTERN)
+
+export const SchemaThisWorld = {
+  headers: Type.Object({
+    'user-agent': Type.String({
+      pattern: UA_PATTERN,
+      examples: [
+        "Legitimoose-HTTP-Command/1.0 (https://legitimoose.com; world:f9407daa-81c5-4de5-a200-667667f09750)"
+      ]
+    })
+  }),
+ 	querystring: Type.Object({
+		project: Type.Optional(ProjectQueryStringSchema),
+	}),
+	response: {
+		200: Type.Partial(WorldSchema),
+	},
+
+	summary: "Get this world",
+	description:
+		"Returns the world this request was made from.",
+	tags: ["worlds"],
+	operationId: "thisWorld",
+} satisfies FastifySchema;
+
 export const SchemaGetWorldList = {
 	querystring: Type.Intersect([
 		Type.Omit(ListWorldsOptionsSchema, ["sort_by", "project"]),

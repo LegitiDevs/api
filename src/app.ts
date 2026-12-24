@@ -45,7 +45,7 @@ export default async function (fastify: FastifyInstance, opts: FastifyPluginOpti
 	await fastify.register(LegitiDevsScraperPlugin, {
 		scraper_uri: process.env.SCRAPER_URI
 	})
-	await fastify.register(FastifySwagger, openApiConfig)
+  await fastify.register(FastifySwagger, openApiConfig)
 
 	await fastify.register(FastifyAutoLoad, {
 		dir: path.join(__dirname, "routes"),

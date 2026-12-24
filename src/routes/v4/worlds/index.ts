@@ -13,6 +13,7 @@ import {
 	SchemaGetWorldStats,
 	SchemaGetPlayersInWorldList,
 	SchemaGetPlayersInWorld,
+  SchemaThisWorld,
 } from "#schemas/routes/worlds.js";
 
 const plugin: FastifyPluginAsyncTypebox = async function (fastify, opts) {
@@ -21,8 +22,9 @@ const plugin: FastifyPluginAsyncTypebox = async function (fastify, opts) {
 
 	fastify.get("/", { schema: SchemaGetWorldList }, worldsController.listWorlds);
 	fastify.get("/random", { schema: SchemaGetRandomWorld }, worldsController.randomWorld);
-	fastify.get("/search", { schema: SchemaSearchWorld }, worldsController.searchWorld);
-	fastify.get("/:world_uuid", { schema: SchemaGetWorld }, worldsController.getWorld);
+  fastify.get("/search", { schema: SchemaSearchWorld }, worldsController.searchWorld);
+  fastify.get("/this", { schema: SchemaThisWorld }, worldsController.thisWorld);
+  fastify.get("/:world_uuid", { schema: SchemaGetWorld }, worldsController.getWorld);
 
 	fastify.get("/stats", { schema: SchemaGetWorldListStats }, worldStatsController.getWorldListStats);
 	fastify.get("/:world_uuid/stats", { schema: SchemaGetWorldStats }, worldStatsController.getWorldStats);
